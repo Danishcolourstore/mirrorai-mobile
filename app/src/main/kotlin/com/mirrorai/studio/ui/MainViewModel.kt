@@ -48,6 +48,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun signIn(email: String, password: String) = io {
+        if (!prefs.supabaseUrl.startsWith("https://") || prefs.anonKey.isBlank()) {
+            _ui.update { it.copy(notice = "Add the MirrorAI server address and key in Server first") }
+            return@io
+        }
         if (prefs.supabaseUrl.isBlank() || prefs.anonKey.isBlank()) {
             _ui.update { it.copy(notice = "Add the MirrorAI server address in settings first") }; return@io
         }

@@ -32,6 +32,8 @@ jobs:
           echo "mirror.supabaseAnonKey=$KEY" >> local.properties
       - name: Core tests
         run: ./gradlew :core:test --stacktrace
+      - name: App smoke tests (simulated phone)
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
       - name: Build APK
         run: ./gradlew :app:assembleDebug --stacktrace
       - name: Name the APK
@@ -44,7 +46,9 @@ jobs:
         if: always()
         with:
           name: test-reports
-          path: core/build/reports/tests/
+          path: |
+            core/build/reports/tests/
+            app/build/reports/tests/
       - name: Update the private "latest" pre-release
         if: github.ref == 'refs/heads/main'
         env:
