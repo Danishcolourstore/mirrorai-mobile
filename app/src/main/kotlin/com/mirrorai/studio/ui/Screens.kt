@@ -249,6 +249,8 @@ fun RelayScreen(ui: UiState, relay: RelayStatus, vm: MainViewModel, onStart: () 
                 QuietButton("Settings", Modifier.weight(1f)) { vm.go(Screen.SETTINGS) }
             }
             TestPhotoButtons(vm, relay.running)
+            Spacer(Modifier.height(12.dp))
+            Notice(ui.notice)
             Spacer(Modifier.height(40.dp))
         }
     }
