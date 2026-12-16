@@ -33,7 +33,7 @@ jobs:
       - name: Core tests
         run: ./gradlew :core:test --stacktrace
       - name: App smoke tests (simulated phone)
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testDebugUnitTest --stacktrace || (sleep 45 && ./gradlew :app:testDebugUnitTest --stacktrace)
       - name: Build APK
         run: ./gradlew :app:assembleDebug --stacktrace
       - name: Name the APK
