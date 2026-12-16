@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder mark: a thin gold frame on noir, until the new MirrorAI logo exists. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="#0E0D0B" /></shape></item>
+    <item android:left="14dp" android:top="14dp" android:right="14dp" android:bottom="14dp">
+        <shape android:shape="rectangle"><stroke android:width="2dp" android:color="#B8975A" /></shape>
+    </item>
+    <item android:width="48dp" android:height="48dp" />
+</layer-list>

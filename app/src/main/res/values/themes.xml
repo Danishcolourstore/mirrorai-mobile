@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mirror" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/noir</item>
+        <item name="android:statusBarColor">@color/noir</item>
+        <item name="android:navigationBarColor">@color/noir</item>
+    </style>
+    <color name="noir">#FF0E0D0B</color>
+    <color name="ivory">#FFF3EEE4</color>
+    <color name="gold">#FFB8975A</color>
+</resources>
