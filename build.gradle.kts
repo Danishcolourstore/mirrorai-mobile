@@ -3,6 +3,6 @@ plugins {
     kotlin("plugin.serialization") version "2.1.0" apply false
     kotlin("plugin.compose") version "2.1.0" apply false
     kotlin("android") version "2.1.0" apply false
-    // The Android Gradle Plugin version is declared in app/build.gradle.kts so the
-    // pure-Kotlin core can build and test on machines without Google's Maven.
+    // AGP and the Kotlin plugins must share one classloader, so both are declared here.
+    id("com.android.application") version "8.7.3" apply false
 }
