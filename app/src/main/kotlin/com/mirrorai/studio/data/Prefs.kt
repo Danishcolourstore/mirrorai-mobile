@@ -13,12 +13,20 @@ class Prefs(context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
 
     var supabaseUrl: String
-        get() = sp.getString("supabaseUrl", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.SUPABASE_URL
+        get() = sp.getString("supabaseUrl", null)?.takeIf { it.isNotBlank() }
+            ?: BuildConfig.SUPABASE_URL.ifBlank { DEFAULT_SUPABASE_URL }
         set(v) = sp.edit().putString("supabaseUrl", v.trim().trimEnd('/')).apply()
 
     var anonKey: String
-        get() = sp.getString("anonKey", null)?.takeIf { it.isNotBlank() } ?: BuildConfig.SUPABASE_ANON_KEY
+        get() = sp.getString("anonKey", null)?.takeIf { it.isNotBlank() }
+            ?: BuildConfig.SUPABASE_ANON_KEY.ifBlank { null }
+            ?: sp.getString("foundKey", null).orEmpty()
         set(v) = sp.edit().putString("anonKey", v.trim()).apply()
+
+    /** Public key read from the MirrorAI website, kept apart from anything typed in Server. */
+    var foundKey: String?
+        get() = sp.getString("foundKey", null)
+        set(v) = sp.edit().putString("foundKey", v).apply()
 
     var session: AuthSession?
         get() = sp.getString("session", null)?.let { runCatching { json.decodeFromString<AuthSession>(it) }.getOrNull() }
@@ -60,5 +68,11 @@ class Prefs(context: Context) {
         val alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
         val r = SecureRandom()
         return (1..10).map { alphabet[r.nextInt(alphabet.length)] }.joinToString("")
+    }
+
+    companion object {
+        /** Public addresses of the live MirrorAI service. No keys live in the source. */
+        const val DEFAULT_SUPABASE_URL = "https://eswwsuymbtelzuljvfar.supabase.co"
+        const val MIRROR_SITE_URL = "https://mirror.colourstorepresets.com/"
     }
 }

@@ -7,6 +7,8 @@ import com.mirrorai.studio.MirrorApp
 import com.mirrorai.studio.core.api.ApiException
 import com.mirrorai.studio.core.api.Wedding
 import com.mirrorai.studio.core.ingest.IngestItem
+import com.mirrorai.studio.core.api.PublicKeyFinder
+import com.mirrorai.studio.data.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,15 +50,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun signIn(email: String, password: String) = io {
-        if (!prefs.supabaseUrl.startsWith("https://") || prefs.anonKey.isBlank()) {
-            _ui.update { it.copy(notice = "Add the MirrorAI server address and key in Server first") }
-            return@io
+        if (!prefs.supabaseUrl.startsWith("https://")) {
+            _ui.update { it.copy(notice = "The server address in Server must start with https://") }; return@io
         }
-        if (prefs.supabaseUrl.isBlank() || prefs.anonKey.isBlank()) {
-            _ui.update { it.copy(notice = "Add the MirrorAI server address in settings first") }; return@io
+        if (prefs.anonKey.isBlank()) {
+            _ui.update { it.copy(notice = "Connecting to MirrorAI…") }
+            val key = PublicKeyFinder().find(Prefs.MIRROR_SITE_URL, prefs.supabaseUrl)
+            if (key == null) {
+                _ui.update { it.copy(notice = "Couldn't reach MirrorAI. Check your internet and try again.") }
+                return@io
+            }
+            prefs.foundKey = key
         }
         app.rebuildApi()
-        val session = app.api.signIn(email.trim(), password)
+        val session = try {
+            app.api.signIn(email.trim(), password)
+        } catch (e: ApiException) {
+            // The website's key may have changed; look it up again on the next try.
+            if (e.message.contains("api key", true)) prefs.foundKey = null
+            throw e
+        }
         prefs.session = session
         val studio = app.api.ownStudio()
         if (studio == null) {
