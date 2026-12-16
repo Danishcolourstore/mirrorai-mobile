@@ -54,7 +54,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest MirrorAI-Relay-${{ github.run_number }}.apk \
-            --prerelease --title "MirrorAI Relay (build ${{ github.run_number }})" \
-            --notes "Debug build from commit ${GITHUB_SHA::7}. Install on Android 8 or newer."
+          set -euo pipefail
+          APK=MirrorAI-Relay-${{ github.run_number }}.apk
+          REPO=${GITHUB_REPOSITORY}
+          # Remove the old release, any drafts left behind, and the old tag.
+          for id in $(gh api "repos/$REPO/releases?per_page=100" --jq '.[] | select(.tag_name=="latest" or .draft) | .id'); do
+            gh api -X DELETE "repos/$REPO/releases/$id"
+          done
+          gh api -X DELETE "repos/$REPO/git/refs/tags/latest" || true
+          # Create it published (not draft) first, then attach the APK.
+          gh api "repos/$REPO/releases" -f tag_name=latest -f target_commitish="$GITHUB_SHA" \
+            -f name="MirrorAI Relay (build ${{ github.run_number }})" \
+            -f body="Debug build from commit ${GITHUB_SHA::7}. Install on Android 8 or newer." \
+            -F prerelease=true -F draft=false --jq '.html_url'
+          gh release upload latest "$APK"
+          gh api "repos/$REPO/releases/tags/latest" --jq '"draft=\(.draft) assets=\([.assets[].name] | join(","))"'
