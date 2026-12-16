@@ -59,6 +59,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("commons-net:commons-net:3.11.1")
 
     // Smoke tests: start the real app on a simulated Android (Robolectric) in CI.
     testImplementation("junit:junit:4.13.2")
@@ -83,6 +84,7 @@ val robolectricJars = layout.buildDirectory.dir("robolectric-jars")
 val copyRobolectricJars by tasks.registering(Copy::class) {
     from(robolectricRuntime)
     into(robolectricJars)
+    doLast { println("Robolectric jars: " + robolectricJars.get().asFile.list()?.joinToString()) }
 }
 tasks.withType<Test>().configureEach {
     dependsOn(copyRobolectricJars)

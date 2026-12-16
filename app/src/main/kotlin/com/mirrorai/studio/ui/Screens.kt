@@ -1,6 +1,12 @@
 package com.mirrorai.studio.ui
 
 import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -242,6 +248,7 @@ fun RelayScreen(ui: UiState, relay: RelayStatus, vm: MainViewModel, onStart: () 
                 QuietButton(if (held > 0) "Review $held" else "Frames", Modifier.weight(1f)) { vm.go(Screen.FRAMES) }
                 QuietButton("Settings", Modifier.weight(1f)) { vm.go(Screen.SETTINGS) }
             }
+            TestPhotoButtons(vm, relay.running)
             Spacer(Modifier.height(40.dp))
         }
     }
@@ -370,6 +377,37 @@ fun SettingsScreen(ui: UiState, vm: MainViewModel) {
             Text("Changes apply the next time you start the relay.", style = Mirror.Small, modifier = Modifier.padding(top = 10.dp))
             Notice(ui.notice)
             Spacer(Modifier.height(40.dp))
+        }
+    }
+}
+
+/** Try the relay with this phone's own camera: shots go in over FTP like a real camera's. */
+@Composable
+private fun TestPhotoButtons(vm: MainViewModel, relayRunning: Boolean) {
+    val context = LocalContext.current
+    var shotUri by rememberSaveable { mutableStateOf<String?>(null) }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val uri = shotUri?.let(Uri::parse)
+        if (ok && uri != null) vm.sendTestPhotos(listOf(uri), relayRunning)
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris ->
+        vm.sendTestPhotos(uris, relayRunning)
+    }
+    Spacer(Modifier.height(32.dp))
+    Text("TRY WITHOUT A CAMERA", style = Mirror.Label)
+    Spacer(Modifier.height(8.dp))
+    Text("Photos go through the relay the same way a camera sends them.", style = Mirror.Body)
+    Spacer(Modifier.height(12.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        QuietButton("Take test photo", Modifier.weight(1f)) {
+            val dir = File(context.cacheDir, "test-shots").apply { mkdirs() }
+            val file = File(dir, "shot-${System.currentTimeMillis()}.jpg")
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+            shotUri = uri.toString()
+            takePicture.launch(uri)
+        }
+        QuietButton("Send from gallery", Modifier.weight(1f)) {
+            pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.mirrorai.studio.ui
 
 import android.app.Application
+import android.net.Uri
+import com.mirrorai.studio.relay.TestSender
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mirrorai.studio.MirrorApp
@@ -77,6 +79,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         prefs.studioId = studio.id
         go(Screen.WEDDINGS)
+    }
+
+    /** Sends phone photos through the relay over FTP, exactly like a camera would. */
+    fun sendTestPhotos(uris: List<Uri>, relayRunning: Boolean) {
+        if (uris.isEmpty()) return
+        if (!relayRunning) { _ui.update { it.copy(notice = "Tap Start relay first, then send test photos") }; return }
+        io {
+            val sent = TestSender.send(getApplication(), uris, prefs.ftpPort, prefs.ftpUser, prefs.ftpPassword)
+            _ui.update { it.copy(notice = if (sent == 1) "1 test photo sent through the relay" else "$sent test photos sent through the relay") }
+        }
     }
 
     /** Receive-only mode: test the camera link before signing in. */
